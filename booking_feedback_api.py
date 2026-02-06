@@ -4,8 +4,27 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import joblib
 from typing import List, Dict
+import os
+import nltk
 
 from text_processing import preprocess_feedback, split_feedback
+
+
+
+# ---------------------------
+# NLTK setup for Render
+# ---------------------------
+NLTK_DATA_DIR = "/opt/render/nltk_data"
+os.makedirs(NLTK_DATA_DIR, exist_ok=True)
+
+nltk.data.path.append(NLTK_DATA_DIR)
+
+for resource in ["punkt", "punkt_tab"]:
+    try:
+        nltk.data.find(f"tokenizers/{resource}")
+    except LookupError:
+        nltk.download(resource, download_dir=NLTK_DATA_DIR)
+
 
 # ---------------------------
 # Load trained models
@@ -97,3 +116,4 @@ def classify_feedback(input: FeedbackInput):
 # Run the API
 # ---------------------------
 # To run: uvicorn booking_feedback_api:app --reload
+
